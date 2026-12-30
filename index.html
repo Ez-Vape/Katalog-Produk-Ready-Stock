@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ready Stock EZ VAPE Sidoarjo</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--kartu:#171717;--garis:#333;--oranye:#f60;--teks:#fff;--redup:#aaa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--teks);font:16px/1.4 Barlow,Arial,sans-serif}
+main{max-width:560px;margin:auto;padding:20px 14px 40px}
+header{text-align:center}
+h1{font:700 34px/1.1 'Barlow Condensed',Arial,sans-serif;color:var(--oranye);margin:0}
+header img{max-width:220px;max-height:110px}
+p{margin:6px 0;color:var(--redup)}
+input{width:100%;margin:14px 0;padding:12px;border-radius:8px;border:1px solid var(--garis);background:var(--kartu);color:var(--teks);font:inherit}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid a{display:block;padding:13px 6px;text-align:center;border:2px solid var(--oranye);border-radius:8px;background:var(--kartu);color:var(--teks);text-decoration:none;font-weight:600}
+.tautan{margin-top:24px}
+.tautan a{border:1px solid var(--garis)}
+h2{position:sticky;top:0;background:var(--bg);margin:0;padding:12px 0;border-bottom:2px solid var(--oranye);font:700 24px 'Barlow Condensed',Arial,sans-serif}
+h2 a{color:var(--oranye);text-decoration:none;margin-right:12px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--garis)}
+li b{white-space:nowrap;color:var(--oranye)}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <!-- Simpan logo sebagai logo.png di repo yang sama -->
+    <img src="logo.png" alt="EZ VAPE Sidoarjo" onerror="this.outerHTML='<h1>EZ VAPE SIDOARJO</h1>'">
+    <p id="update"></p>
+    <p>Khusus usia 21+</p>
+  </header>
+  <input id="cari" type="search" placeholder="Cari produk" aria-label="Cari produk">
+  <div id="isi"></div>
+  <nav class="grid tautan">
+    <a href="https://wa.me/628113496696/">💬 WhatsApp</a>
+    <a href="https://www.instagram.com/ez.vape.wage/">📷 Instagram</a>
+    <a href="https://www.tokopedia.com/ezet">🛒 Tokopedia</a>
+    <a href="https://blibli.onelink.me/GNtk/klf4h8h0">🛍️ Blibli</a>
+    <a href="https://r.grab.com/o/rUZBJfaa">🛵 GrabMart</a>
+    <a href="https://maps.app.goo.gl/Xe7rGdJVHK2siFa2A">📍 Lokasi</a>
+  </nav>
+</main>
+<script>
+const ID = '1vmgNVar7hUIlXwv-_7hj4Zb_7dtwqRvnZg9tU2nQBYQ';
+const KATEGORI = [
+  ['💧','Liquid 15ml'],['🧪','Liquid 30ml'],['🍾','Liquid 60ml'],['📱','Device Pod'],
+  ['📦','Device Mod'],['🔋','Battery'],['💨','Atomizer'],['🧴','Cartridge'],
+  ['🌀','Coil/Wire'],['☁️','Cotton'],['🧰','Acc'],['🏷️','Clearance Sale']
+];
+const $ = id => document.getElementById(id);
+const data = {};
+let nomor = 0;
+
+// Baca sheet lewat tautan data Google (tidak butuh login atau API key)
+function ambil(tab, range) {
+  return new Promise((ok, gagal) => {
+    const nama = 'cb' + (++nomor);
+    const s = document.createElement('script');
+    const selesai = () => { clearTimeout(t); s.remove(); delete window[nama]; };
+    const t = setTimeout(() => { selesai(); gagal(); }, 15000);
+    window[nama] = r => {
+      selesai();
+      r.status === 'error' ? gagal() : ok(r.table.rows.map(x => x.c));
+    };
+    s.onerror = () => { selesai(); gagal(); };
+    s.src = `https://docs.google.com/spreadsheets/d/${ID}/gviz/tq?tqx=responseHandler:${nama}` +
+      `&headers=0&sheet=${encodeURIComponent(tab)}&range=${range}`;
+    document.head.appendChild(s);
+  });
+}
+
+function muat(tab) {
+  if (!data[tab]) {
+    data[tab] = ambil(tab, 'A4:B').then(baris => baris
+      .map(c => ({ nama: String(c[0]?.v ?? '').trim(), harga: c[1]?.v }))
+      .filter(p => p.nama && !p.nama.includes('Kembali ke Halaman Utama')));
+    data[tab].catch(() => delete data[tab]);
+  }
+  return data[tab];
+}
+
+function el(jenis, teks, induk) {
+  const e = document.createElement(jenis);
+  e.textContent = teks;
+  induk.appendChild(e);
+  return e;
+}
+
+function daftar(produk) {
+  const ul = el('ul', '', $('isi'));
+  produk.forEach(p => {
+    const li = el('li', '', ul);
+    el('span', p.nama, li);
+    el('b', typeof p.harga === 'number' ? 'Rp' + p.harga.toLocaleString('id-ID') : 'Tanya', li);
+  });
+}
+
+async function tampil() {
+  const kata = $('cari').value.trim().toLowerCase();
+  const pilih = KATEGORI[location.hash.slice(1) - 1];
+  const tiket = tampil.tiket = (tampil.tiket || 0) + 1;
+  const isi = $('isi');
+
+  if (!kata && !pilih) {
+    isi.textContent = '';
+    const grid = el('div', '', isi);
+    grid.className = 'grid';
+    KATEGORI.forEach(([ikon, n], i) => el('a', `${ikon} ${n}`, grid).href = '#' + (i + 1));
+    return;
+  }
+
+  isi.textContent = 'Memuat produk…';
+  try {
+    let produk;
+    if (kata) {
+      const semua = await Promise.all(KATEGORI.map(k => muat(k[1])));
+      produk = semua.flat().filter(p => p.nama.toLowerCase().includes(kata));
+    } else {
+      produk = await muat(pilih[1]);
+    }
+    if (tiket !== tampil.tiket) return;
+    isi.textContent = '';
+    const judul = el('h2', '', isi);
+    const kembali = el('a', '← Kembali', judul);
+    kembali.href = '#';
+    kembali.onclick = () => { $('cari').value = ''; if (!location.hash) tampil(); };
+    judul.append(kata ? 'Hasil pencarian' : pilih[1]);
+    if (produk.length) daftar(produk);
+    else el('p', kata ? 'Produk tidak ditemukan. Coba kata lain.' : 'Stok kategori ini sedang kosong.', isi);
+  } catch (e) {
+    if (tiket === tampil.tiket) isi.textContent = 'Data belum bisa dimuat. Periksa internet lalu muat ulang halaman.';
+  }
+}
+
+$('cari').oninput = tampil;
+onhashchange = () => { $('cari').value = ''; scrollTo(0, 0); tampil(); };
+ambil('Halaman Utama', 'B5:B5').then(r => $('update').textContent = r[0]?.[0]?.v ?? '').catch(() => {});
+tampil();
+</script>
+</body>
+</html>

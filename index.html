@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ready Stock EZ VAPE Sidoarjo</title>
+<meta name="description" content="Cek stok dan harga terbaru. Jl. Taruna No.79 Wage, Taman. Khusus usia 21+.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ready Stock EZ VAPE Sidoarjo">
+<meta property="og:description" content="Cek stok dan harga terbaru. Jl. Taruna No.79 Wage, Taman. Khusus usia 21+.">
+<meta property="og:url" content="https://ez-vape.github.io/Katalog-Produk-Ready-Stock/">
+<meta property="og:image" content="https://ez-vape.github.io/Katalog-Produk-Ready-Stock/pratinjau.png">
+<meta property="og:image:width" content="600">
+<meta property="og:image:height" content="600">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0d0d0d;--kartu:#1a1a1a;--garis:#333;--oranye:#f60;--teks:#fff;--redup:#aaa}
@@ -70,7 +78,7 @@ li b{white-space:nowrap;color:var(--oranye)}
   </nav>
   <section class="info">
     <p><a href="https://maps.app.goo.gl/Xe7rGdJVHK2siFa2A">Jl. Taruna No.79 Wage, Taman, Sidoarjo</a></p>
-    <p>Jam buka: 08.00 – 24.00 WIB</p>
+    <p>Jam buka: 08.00 – 00.00 WIB</p>
   </section>
   <section class="awas">
     <div><svg viewBox="0 0 64 64" role="img" aria-label="21+"><circle cx="32" cy="32" r="29" fill="#fff"/><text x="32" y="41" text-anchor="middle" font-family="Arial" font-weight="700" font-size="24" fill="#111">21+</text><circle cx="32" cy="32" r="29" fill="none" stroke="#d32f2f" stroke-width="5"/></svg>Hanya untuk usia 21 tahun ke atas</div>
@@ -115,11 +123,14 @@ function ambil(tab, range) {
   });
 }
 
+const urutAZ = (a, b) => a.nama.localeCompare(b.nama, 'id', { numeric: true, sensitivity: 'base' });
+
 function muat(tab) {
   if (!data[tab]) {
     data[tab] = ambil(tab, 'A4:B').then(baris => baris
       .map(c => ({ nama: String(c[0]?.v ?? '').trim(), harga: c[1]?.v }))
-      .filter(p => p.nama && !p.nama.includes('Kembali ke Halaman Utama')));
+      .filter(p => p.nama && !p.nama.includes('Kembali ke Halaman Utama'))
+      .sort(urutAZ));
     data[tab].catch(() => delete data[tab]);
   }
   return data[tab];
@@ -165,7 +176,7 @@ async function tampil() {
     let produk;
     if (kata) {
       const semua = await Promise.all(KATEGORI.map(k => muat(k[1])));
-      produk = semua.flat().filter(p => p.nama.toLowerCase().includes(kata));
+      produk = semua.flat().filter(p => p.nama.toLowerCase().includes(kata)).sort(urutAZ);
     } else {
       produk = await muat(pilih[1]);
     }
